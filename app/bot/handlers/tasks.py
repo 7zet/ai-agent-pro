@@ -1,5 +1,6 @@
 import math
 from datetime import timedelta
+from html import escape
 
 from aiogram import F, Router
 from aiogram.filters import Command, StateFilter
@@ -8,7 +9,7 @@ from aiogram.types import CallbackQuery, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import keyboards as kb
-from app.bot.render import service_error, task_card, task_line
+from app.bot.render import service_error, space_title, task_card, task_line
 from app.bot.states import EditTask, NewTask, ReminderInput
 from app.bot.utils import preset_time, safe_answer, safe_edit
 from app.db.models import Priority, User
@@ -20,6 +21,7 @@ from app.services.errors import ServiceError
 from app.services.permissions import Ctx, Perm
 
 router = Router(name="tasks")
+router.message.filter(F.chat.type == "private")
 PAGE = 6
 
 
@@ -180,7 +182,7 @@ async def render_list(session: AsyncSession, ctx: Ctx, view: str, page: int, _: 
     f = task_service.TaskFilter(view=view)
     tasks, total = await task_service.list_tasks(session, ctx, f, limit=PAGE, offset=page * PAGE)
     pages = max(1, math.ceil(total / PAGE))
-    header = f"{_(f'tasks.title.{view}')} · {ctx.space.name} ({total})"
+    header = f"{_(f'tasks.title.{view}')} · {escape(space_title(ctx.space, _))} ({total})"
     body = "\n".join(task_line(t, ctx.user) for t in tasks) if tasks else _("tasks.empty")
     return f"{header}\n\n{body}", kb.list_kb(tasks, view, page, pages, _)
 

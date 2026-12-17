@@ -16,3 +16,7 @@ class EditTask(StatesGroup):
 
 class ReminderInput(StatesGroup):
     when = State()
+
+
+class SpaceInput(StatesGroup):
+    name = State()

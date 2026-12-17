@@ -1,6 +1,6 @@
 from html import escape
 
-from app.db.models import Reminder, Task, User
+from app.db.models import Reminder, Space, SpaceType, Task, User
 from app.i18n import Translator
 from app.services import timeutil
 
@@ -48,3 +48,7 @@ def service_error(exc: Exception, _: Translator) -> str:
     code = getattr(exc, "code", "error")
     text = _(f"err.{code}")
     return text if not text.startswith("err.") else _("error.generic")
+
+
+def space_title(space: Space, _: Translator) -> str:
+    return _("space.personal") if space.type == SpaceType.personal else space.name

@@ -10,16 +10,20 @@ from app.db.models import Base
 from app.db.session import make_sessionmaker
 from app.services import users as user_service
 
+TEST_DB = os.environ.get("TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+
 
 @pytest.fixture
 async def engine():
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    engine = create_async_engine(TEST_DB)
+    if TEST_DB.startswith("sqlite"):
 
-    @event.listens_for(engine.sync_engine, "connect")
-    def _fk(conn, _):
-        conn.execute("PRAGMA foreign_keys=ON")
+        @event.listens_for(engine.sync_engine, "connect")
+        def _fk(conn, _):
+            conn.execute("PRAGMA foreign_keys=ON")
 
     async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield engine
     await engine.dispose()

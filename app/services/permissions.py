@@ -1,11 +1,11 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Role, Space, SpaceType, Task, User
+from app.db.models import Role, Space, SpaceMember, SpaceType, Task, User
 from app.services.errors import Forbidden, NotFound
-from app.services.spaces import get_membership
 
 
 class Perm(StrEnum):
@@ -69,7 +69,9 @@ class Ctx:
 
 
 async def context(session: AsyncSession, user: User, space_id: int) -> Ctx:
-    member = await get_membership(session, space_id, user.id)
+    member = await session.scalar(
+        select(SpaceMember).where(SpaceMember.space_id == space_id, SpaceMember.user_id == user.id)
+    )
     space = await session.get(Space, space_id) if member else None
     if member is None or space is None:
         raise NotFound("space_not_found")
