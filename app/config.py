@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     )
     userbot_session: SecretStr = SecretStr("")
     userbot_phone: str = Field(default="", validation_alias=AliasChoices("USERBOT_PHONE", "PHONE"))
+    userbot_username: str = ""
     call_retry_minutes: int = 5
     call_max_attempts: int = 3
 

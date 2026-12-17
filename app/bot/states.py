@@ -20,3 +20,9 @@ class ReminderInput(StatesGroup):
 
 class SpaceInput(StatesGroup):
     name = State()
+
+
+class SettingsInput(StatesGroup):
+    timezone = State()
+    quiet = State()
+    digest = State()

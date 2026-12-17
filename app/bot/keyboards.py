@@ -144,3 +144,18 @@ def new_step_kb(step: str, options: list[tuple[str, str]]) -> InlineKeyboardMark
         kb.button(text=label, callback_data=NewCb(step=step, value=value))
     kb.adjust(2)
     return kb.as_markup()
+
+
+class RemCb(CallbackData, prefix="rm"):
+    action: str
+    id: int
+    minutes: int = 0
+
+
+def reminder_kb(reminder_id: int, _: Translator) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text=_("rem.btn.done"), callback_data=RemCb(action="done", id=reminder_id))
+    kb.button(text=_("rem.btn.10m"), callback_data=RemCb(action="snooze", id=reminder_id, minutes=10))
+    kb.button(text=_("rem.btn.1h"), callback_data=RemCb(action="snooze", id=reminder_id, minutes=60))
+    kb.adjust(1, 2)
+    return kb.as_markup()
