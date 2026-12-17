@@ -1,0 +1,83 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://taskpilot:taskpilot@postgres:5432/taskpilot
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  volumes:
+    - audio_cache:/srv/cache
+  restart: unless-stopped
+
+services:
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  bot:
+    <<: *app
+    command: ["python", "-m", "app"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.scheduler"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  userbot:
+    build:
+      context: .
+      dockerfile: userbot/Dockerfile
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+asyncpg://taskpilot:taskpilot@postgres:5432/taskpilot
+    volumes:
+      - audio_cache:/srv/cache
+      - userbot_data:/srv/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles: ["calls"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskpilot
+      POSTGRES_PASSWORD: taskpilot
+      POSTGRES_DB: taskpilot
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5455:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskpilot"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pg_data:
+  redis_data:
+  audio_cache:
+  userbot_data:

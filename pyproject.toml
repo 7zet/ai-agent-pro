@@ -1,0 +1,36 @@
+[project]
+name = "taskpilot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.15,<4",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "redis>=5.2",
+    "pydantic-settings>=2.6",
+    "openai>=1.55",
+    "httpx>=0.28",
+    "python-dateutil>=2.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "aiosqlite>=0.20", "fakeredis>=2.26", "ruff>=0.8"]
+userbot = ["pyrogram>=2.0", "tgcrypto>=1.2", "py-tgcalls>=2.1"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/i18n/*" = ["E501"]
+"migrations/*" = ["E501"]
