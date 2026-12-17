@@ -37,9 +37,7 @@ def make_user(session):
 
     async def _make(name: str = "User", username: str | None = None, tz: str = "Asia/Tashkent"):
         counter["n"] += 1
-        user, _ = await user_service.get_or_create(
-            session, counter["n"], username, name, "uz", tz
-        )
+        user, _ = await user_service.get_or_create(session, counter["n"], username, name, "uz", tz)
         return user
 
     return _make

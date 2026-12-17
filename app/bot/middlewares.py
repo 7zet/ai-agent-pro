@@ -7,11 +7,14 @@ from aiogram.types import CallbackQuery, Message, TelegramObject
 from aiogram.types import User as TgUser
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.bot import notify
 from app.config import Settings
 from app.db.models import Space
 from app.i18n import LANGS, Translator, t
+from app.services import permissions
 from app.services import spaces as space_service
 from app.services import users as user_service
+from app.services.events import drain
 
 log = logging.getLogger(__name__)
 Handler = Callable[[TelegramObject, dict[str, Any]], Awaitable[Any]]
@@ -30,6 +33,9 @@ class DbSessionMiddleware(BaseMiddleware):
                 await session.rollback()
                 raise
             await session.commit()
+            events = drain(session)
+            if events and "bot" in data:
+                await notify.dispatch(data["bot"], session, events)
             return result
 
 
@@ -64,6 +70,7 @@ class UserMiddleware(BaseMiddleware):
         space: Space = await space_service.active_space(session, user)
         data["user"] = user
         data["space"] = space
+        data["ctx"] = await permissions.context(session, user, space.id)
         data["is_new_user"] = created
         data["_"] = Translator(user.language)
         return await handler(event, data)

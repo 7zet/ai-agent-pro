@@ -22,3 +22,10 @@ async def active_space(session: AsyncSession, user: User) -> Space:
     user.active_space_id = space.id
     await session.flush()
     return space
+
+
+async def list_members(session: AsyncSession, space_id: int) -> list[SpaceMember]:
+    rows = await session.scalars(
+        select(SpaceMember).where(SpaceMember.space_id == space_id).order_by(SpaceMember.joined_at)
+    )
+    return list(rows.unique())
