@@ -1,3 +1,4 @@
+import re
 from html import escape
 
 from app.db.models import Reminder, Space, SpaceType, Task, User
@@ -50,3 +51,12 @@ def service_error(exc: Exception, _: Translator) -> str:
 
 def space_title(space: Space, _: Translator) -> str:
     return _("space.personal") if space.type == SpaceType.personal else space.name
+
+
+_BOLD = re.compile(r"\*\*(.+?)\*\*|__(.+?)__")
+_HEADING = re.compile(r"^#{1,6}\s+", re.M)
+
+
+def agent_text(text: str) -> str:
+    text = escape(_HEADING.sub("", text))
+    return _BOLD.sub(lambda m: f"<b>{m.group(1) or m.group(2)}</b>", text)

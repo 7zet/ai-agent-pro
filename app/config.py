@@ -22,14 +22,14 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
 
     openai_api_key: SecretStr = SecretStr("")
-    openai_model: str = "gpt-4o-mini"
+    openai_model: str = "gpt-5.4-mini"
     openai_base_url: str | None = None
-    stt_provider: Literal["openai", "elevenlabs"] = "openai"
+    stt_provider: Literal["auto", "openai", "elevenlabs"] = "auto"
     openai_stt_model: str = "whisper-1"
 
     elevenlabs_api_key: SecretStr = SecretStr("")
     elevenlabs_voice_id: str = ""
-    elevenlabs_model: str = "eleven_multilingual_v2"
+    elevenlabs_model: str = "eleven_v3"
     elevenlabs_stt_model: str = "scribe_v1"
 
     calls_enabled: bool = False

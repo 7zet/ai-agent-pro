@@ -117,6 +117,15 @@ def validate_rrule(rule: str) -> str:
     return rule.upper()
 
 
+def first_occurrence(rule: str, due: datetime, tz_name: str) -> datetime:
+    zone = tz(tz_name)
+    start = due.astimezone(zone).replace(tzinfo=None)
+    first = rrulestr(rule, dtstart=start).after(start, inc=True)
+    if first is None:
+        return due
+    return first.replace(tzinfo=zone).astimezone(UTC)
+
+
 def next_occurrence(rule: str, previous_due: datetime, tz_name: str) -> datetime | None:
     zone = tz(tz_name)
     start = previous_due.astimezone(zone).replace(tzinfo=None)

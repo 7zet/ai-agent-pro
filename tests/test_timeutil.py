@@ -41,3 +41,11 @@ def test_weekly_rule():
     due = datetime(2026, 3, 9, 5, 0, tzinfo=UTC)
     nxt = timeutil.next_occurrence(timeutil.validate_rrule("RRULE:FREQ=WEEKLY;BYDAY=MO,TH"), due, "Asia/Tashkent")
     assert nxt == datetime(2026, 3, 12, 5, 0, tzinfo=UTC)
+
+
+def test_first_occurrence_moves_to_rule_day():
+    saturday = datetime(2026, 12, 19, 4, 0, tzinfo=UTC)
+    first = timeutil.first_occurrence("FREQ=WEEKLY;BYDAY=MO", saturday, "Asia/Tashkent")
+    assert first == datetime(2026, 12, 21, 4, 0, tzinfo=UTC)
+    monday = datetime(2026, 12, 21, 4, 0, tzinfo=UTC)
+    assert timeutil.first_occurrence("FREQ=WEEKLY;BYDAY=MO", monday, "Asia/Tashkent") == monday

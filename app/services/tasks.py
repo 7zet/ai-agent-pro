@@ -84,6 +84,7 @@ async def create_task(
             recurrence = timeutil.validate_rrule(recurrence)
         except (ValueError, TypeError) as exc:
             raise Invalid("bad_rrule") from exc
+        due_at = timeutil.first_occurrence(recurrence, due_at, ctx.user.timezone)
 
     task = Task(
         space_id=ctx.space.id,

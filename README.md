@@ -68,8 +68,8 @@ Testlar standart holatda SQLite'da ishlaydi. Postgres'da tekshirish uchun:
 | `BOT_MODE` | `polling` yoki `webhook` (`WEBHOOK_URL`, `WEBHOOK_SECRET`, `WEBHOOK_PORT`) |
 | `DATABASE_URL`, `REDIS_URL` | Ulanishlar |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Agent uchun. Kalit bo'lmasa agent o'chadi, buyruqlar ishlayveradi |
-| `STT_PROVIDER` | `openai` yoki `elevenlabs` |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Ovozli eslatmalar va qo'ng'iroq audiosi |
+| `STT_PROVIDER` | `auto` (ElevenLabs kaliti bo'lsa Scribe, bo'lmasa Whisper), `openai` yoki `elevenlabs` |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL` | Ovozli eslatmalar va qo'ng'iroq audiosi (standart model `eleven_v3`) |
 | `CALLS_ENABLED` | `true` bo'lsa qo'ng'iroq kanali yoqiladi |
 | `USERBOT_API_ID`, `USERBOT_API_HASH` | my.telegram.org dan (`API_ID`/`API_HASH` ham qabul qilinadi) |
 | `USERBOT_PHONE`, `USERBOT_SESSION`, `USERBOT_USERNAME` | Userbot akkaunti |
@@ -165,3 +165,8 @@ tanlash kifoya; worker logikasi o'zgarmaydi.
   `18.30` vaqt sifatida o'qiladi; nuqtali yilsiz sana uchun `25/12` yozing.
 - **Digest** o'z vaqtidan 3 soatdan ko'p kechiksa (masalan worker o'chiq bo'lgan) o'sha kun yuborilmaydi.
 - **ALLOWED_USERS** bo'sh bo'lmasa, ro'yxatda yo'q odamlar botdan foydalana olmaydi (taklif havolasi bilan ham).
+- **Ovoz modellari**: Whisper o'zbekcha nutqni yomon taniydi, Scribe esa aniq. Shuning uchun `auto` rejimda
+  ElevenLabs kaliti bo'lsa STT Scribe orqali ishlaydi. TTS uchun `eleven_v3` tanlangan: `multilingual_v2`
+  o'zbekcha matnni kirillchaga yaqin talaffuz qiladi.
+- **Agent modeli**: standart `gpt-5.4-mini`. Real sinovda `gpt-4o-mini` hafta kunlarini adashtirdi va
+  ikki xil "Aziz"dan birini o'zi tanlab oldi; `gpt-5.4-mini` aniqlik so'radi. `OPENAI_MODEL` bilan almashtirish mumkin.

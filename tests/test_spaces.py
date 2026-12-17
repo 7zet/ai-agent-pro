@@ -137,5 +137,7 @@ async def test_resolve_member(session, make_user):
     assert len(exc.value.params["options"]) == 2
     assert (await svc.resolve_member(session, space.id, "@ali_u")).id == a2.id
     assert (await svc.resolve_member(session, space.id, "alisher karimov")).id == a1.id
+    assert (await svc.resolve_member(session, space.id, "Alisher Usmonov (@ali_u)")).id == a2.id
+    assert (await svc.resolve_member(session, space.id, "Karimov, Alisher")).id == a1.id
     with pytest.raises(NotFound):
         await svc.resolve_member(session, space.id, "Bobur")

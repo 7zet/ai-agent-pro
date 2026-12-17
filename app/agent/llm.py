@@ -29,13 +29,12 @@ class OpenAIClient:
         self.model = model
 
     async def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResponse:
-        response = await self._client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            tools=tools or None,
-            tool_choice="auto" if tools else None,
-            temperature=0.2,
-        )
+        params: dict[str, Any] = {"model": self.model, "messages": messages}
+        if tools:
+            params["tools"] = tools
+        if not self.model.startswith(("gpt-5", "o1", "o3", "o4")):
+            params["temperature"] = 0.2
+        response = await self._client.chat.completions.create(**params)
         message = response.choices[0].message
         calls = []
         for tc in message.tool_calls or []:

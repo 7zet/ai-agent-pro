@@ -1,3 +1,4 @@
+import re
 import secrets
 from datetime import datetime, timedelta
 
@@ -224,8 +225,14 @@ async def unlink_group(session: AsyncSession, chat_id: int, ctx: Ctx | None = No
 
 
 async def find_members(session: AsyncSession, space_id: int, query: str) -> list[SpaceMember]:
-    q = query.strip().lstrip("@").lower()
     members = await list_members(session, space_id)
+    handle = re.search(r"@(\w{3,})", query)
+    if handle:
+        by_handle = [m for m in members if (m.user.username or "").lower() == handle.group(1).lower()]
+        if by_handle:
+            return by_handle
+    q = re.sub(r"[^\w\s'’-]", " ", query).strip().lower()
+    q = " ".join(q.split())
     if not q:
         return []
     exact = [m for m in members if (m.user.username or "").lower() == q or m.user.full_name.lower() == q]

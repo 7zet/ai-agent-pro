@@ -42,7 +42,7 @@ class ElevenLabsSTT:
 def make_stt(settings: Settings) -> SpeechToText | None:
     eleven_key = settings.elevenlabs_api_key.get_secret_value()
     openai_key = settings.openai_api_key.get_secret_value()
-    if settings.stt_provider == "elevenlabs" and eleven_key:
+    if settings.stt_provider != "openai" and eleven_key:
         return ElevenLabsSTT(eleven_key, settings.elevenlabs_stt_model)
     if openai_key:
         return OpenAISTT(openai_key, settings.openai_stt_model, settings.openai_base_url)

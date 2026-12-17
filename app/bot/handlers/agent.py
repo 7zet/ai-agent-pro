@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent.orchestrator import Agent
 from app.agent.pending import PendingStore
 from app.agent.tools import execute_pending
-from app.bot.render import service_error
+from app.bot.render import agent_text, service_error
 from app.bot.utils import safe_answer, safe_edit
 from app.config import Settings
 from app.db.models import User
@@ -56,7 +56,7 @@ async def _ask_agent(
     if reply.failed and not reply.text:
         await message.answer(_("agent.failed"))
     elif reply.text:
-        await message.answer(escape(reply.text))
+        await message.answer(agent_text(reply.text))
     for item in reply.confirmations:
         kb = InlineKeyboardBuilder()
         kb.button(text=_("btn.yes"), callback_data=AgentCb(action="ok", id=item.id))
