@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: taskpilot
+Version: 0.1.0
+Requires-Python: >=3.12
+Requires-Dist: aiogram<4,>=3.15
+Requires-Dist: sqlalchemy[asyncio]>=2.0.36
+Requires-Dist: asyncpg>=0.30
+Requires-Dist: alembic>=1.14
+Requires-Dist: redis>=5.2
+Requires-Dist: pydantic-settings>=2.6
+Requires-Dist: openai>=1.55
+Requires-Dist: httpx>=0.28
+Requires-Dist: python-dateutil>=2.9
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.24; extra == "dev"
+Requires-Dist: aiosqlite>=0.20; extra == "dev"
+Requires-Dist: fakeredis>=2.26; extra == "dev"
+Requires-Dist: ruff>=0.8; extra == "dev"
+Provides-Extra: userbot
+Requires-Dist: pyrogram>=2.0; extra == "userbot"
+Requires-Dist: tgcrypto>=1.2; extra == "userbot"
+Requires-Dist: py-tgcalls>=2.1; extra == "userbot"
