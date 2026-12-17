@@ -126,8 +126,7 @@ async def new_priority(
     if ctx.is_team and ctx.can(Perm.assign_others):
         members = await space_service.list_members(session, ctx.space.id)
         options = [
-            (str(m.user_id), _("btn.me") if m.user_id == ctx.user.id else m.user.display_name[:30])
-            for m in members
+            (str(m.user_id), _("btn.me") if m.user_id == ctx.user.id else m.user.display_name[:30]) for m in members
         ]
         if len(options) > 1:
             await state.set_state(NewTask.assignee)
@@ -173,9 +172,7 @@ async def _finish_new(
     except ServiceError as exc:
         await message.answer(service_error(exc, _))
         return
-    await message.answer(
-        _("new.created") + "\n\n" + task_card(task, ctx.user, _), reply_markup=kb.task_kb(task, _)
-    )
+    await message.answer(_("new.created") + "\n\n" + task_card(task, ctx.user, _), reply_markup=kb.task_kb(task, _))
 
 
 async def render_list(session: AsyncSession, ctx: Ctx, view: str, page: int, _: Translator):
@@ -282,9 +279,7 @@ async def cb_edit(
 
 
 @router.callback_query(kb.EditCb.filter())
-async def cb_edit_field(
-    call: CallbackQuery, callback_data: kb.EditCb, state: FSMContext, _: Translator
-) -> None:
+async def cb_edit_field(call: CallbackQuery, callback_data: kb.EditCb, state: FSMContext, _: Translator) -> None:
     await safe_answer(call)
     await state.update_data(task_id=callback_data.id, field=callback_data.field)
     if callback_data.field == "priority":
@@ -307,15 +302,11 @@ async def _save_edit(
     except ServiceError as exc:
         await message.answer(service_error(exc, _))
         return
-    await message.answer(
-        _("edit.saved") + "\n\n" + task_card(task, ctx.user, _), reply_markup=kb.task_kb(task, _)
-    )
+    await message.answer(_("edit.saved") + "\n\n" + task_card(task, ctx.user, _), reply_markup=kb.task_kb(task, _))
 
 
 @router.message(EditTask.value, F.text)
-async def edit_value(
-    message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator
-) -> None:
+async def edit_value(message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator) -> None:
     field = (await state.get_data()).get("field")
     if field not in ("title", "description"):
         await state.clear()
@@ -338,9 +329,7 @@ async def edit_due_preset(
 
 
 @router.message(EditTask.due, F.text)
-async def edit_due_text(
-    message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator
-) -> None:
+async def edit_due_text(message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator) -> None:
     due = timeutil.parse_local(message.text, ctx.user.timezone)
     if due is None:
         await message.answer(_("new.due_bad"))
@@ -432,9 +421,7 @@ async def cb_remind_preset(
 
 
 @router.message(ReminderInput.when, F.text)
-async def remind_custom(
-    message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator
-) -> None:
+async def remind_custom(message: Message, state: FSMContext, session: AsyncSession, ctx: Ctx, _: Translator) -> None:
     at = timeutil.parse_local(message.text, ctx.user.timezone)
     if at is None:
         await message.answer(_("new.due_bad"))

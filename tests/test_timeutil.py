@@ -39,7 +39,5 @@ def test_next_occurrence_keeps_local_time_across_dst():
 
 def test_weekly_rule():
     due = datetime(2026, 3, 9, 5, 0, tzinfo=UTC)
-    nxt = timeutil.next_occurrence(
-        timeutil.validate_rrule("RRULE:FREQ=WEEKLY;BYDAY=MO,TH"), due, "Asia/Tashkent"
-    )
+    nxt = timeutil.next_occurrence(timeutil.validate_rrule("RRULE:FREQ=WEEKLY;BYDAY=MO,TH"), due, "Asia/Tashkent")
     assert nxt == datetime(2026, 3, 12, 5, 0, tzinfo=UTC)

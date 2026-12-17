@@ -51,9 +51,7 @@ async def menu(session: AsyncSession, ctx: Ctx, _: Translator) -> tuple[str, Inl
     kb = InlineKeyboardBuilder()
     for space, _role in await space_service.user_spaces(session, ctx.user):
         mark = "✓ " if space.id == ctx.space.id else ""
-        kb.button(
-            text=f"{mark}{space_title(space, _)}"[:40], callback_data=SpaceCb(action="switch", id=space.id)
-        )
+        kb.button(text=f"{mark}{space_title(space, _)}"[:40], callback_data=SpaceCb(action="switch", id=space.id))
     kb.adjust(2)
     actions = InlineKeyboardBuilder()
     actions.button(text=_("space.btn.create"), callback_data=SpaceCb(action="create"))
@@ -95,9 +93,7 @@ async def cb_switch(
     except ServiceError as exc:
         await safe_answer(call, service_error(exc, _), alert=True)
         return
-    await safe_answer(
-        call, _("space.switched", name=space_title(space, _)).replace("<b>", "").replace("</b>", "")
-    )
+    await safe_answer(call, _("space.switched", name=space_title(space, _)).replace("<b>", "").replace("</b>", ""))
     await _refresh(call, session, user, _)
 
 
@@ -213,9 +209,7 @@ async def cb_invite_role(
     me = await bot.me()
     link = f"https://t.me/{me.username}?start=inv_{invite.code}"
     await safe_answer(call)
-    await call.message.answer(
-        _("invite.link", role=_(f"role.{invite.role.value}"), days=INVITE_TTL.days, link=link)
-    )
+    await call.message.answer(_("invite.link", role=_(f"role.{invite.role.value}"), days=INVITE_TTL.days, link=link))
 
 
 @router.callback_query(SpaceCb.filter(F.action == "link"))
@@ -234,9 +228,7 @@ def _confirm_kb(action: str, space_id: int, _: Translator) -> InlineKeyboardMark
 @router.callback_query(SpaceCb.filter(F.action.in_({"delete", "leave"})))
 async def cb_confirm(call: CallbackQuery, callback_data: SpaceCb, ctx: Ctx, _: Translator) -> None:
     key = "space.delete_confirm" if callback_data.action == "delete" else "space.leave_confirm"
-    await safe_edit(
-        call, _(key, name=escape(ctx.space.name)), _confirm_kb(callback_data.action, ctx.space.id, _)
-    )
+    await safe_edit(call, _(key, name=escape(ctx.space.name)), _confirm_kb(callback_data.action, ctx.space.id, _))
     await safe_answer(call)
 
 

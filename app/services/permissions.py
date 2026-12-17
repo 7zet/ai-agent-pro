@@ -63,9 +63,7 @@ class Ctx:
     def can_delete_task(self, task: Task) -> bool:
         if task.space_id != self.space.id:
             return False
-        return self.can(Perm.edit_any_task) or (
-            self.can(Perm.create_task) and task.creator_id == self.user.id
-        )
+        return self.can(Perm.edit_any_task) or (self.can(Perm.create_task) and task.creator_id == self.user.id)
 
 
 async def context(session: AsyncSession, user: User, space_id: int) -> Ctx:

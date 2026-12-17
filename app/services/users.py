@@ -43,9 +43,7 @@ async def get_or_create(
 
 
 async def personal_space(session: AsyncSession, user: User) -> Space:
-    space = await session.scalar(
-        select(Space).where(Space.owner_id == user.id, Space.type == SpaceType.personal)
-    )
+    space = await session.scalar(select(Space).where(Space.owner_id == user.id, Space.type == SpaceType.personal))
     if space is None:
         space = Space(name="Personal", type=SpaceType.personal, owner_id=user.id)
         session.add(space)

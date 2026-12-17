@@ -136,9 +136,7 @@ def _apply_filter(stmt, ctx: Ctx, f: TaskFilter):
         stmt = stmt.where(Task.due_at < f.due_to)
     if f.search:
         pattern = f"%{f.search.strip().lower()}%"
-        stmt = stmt.where(
-            or_(func.lower(Task.title).like(pattern), func.lower(Task.description).like(pattern))
-        )
+        stmt = stmt.where(or_(func.lower(Task.title).like(pattern), func.lower(Task.description).like(pattern)))
     return stmt
 
 
@@ -189,9 +187,7 @@ async def update_task(session: AsyncSession, ctx: Ctx, task_id: int, **fields) -
     return task
 
 
-async def _shift_reminders(
-    session: AsyncSession, task: Task, old: datetime | None, new: datetime | None
-) -> None:
+async def _shift_reminders(session: AsyncSession, task: Task, old: datetime | None, new: datetime | None) -> None:
     if old is None or new is None:
         return
     delta = new - old

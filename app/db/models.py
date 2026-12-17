@@ -113,9 +113,7 @@ class User(Base):
     quiet_allow_urgent: Mapped[bool] = mapped_column(Boolean, default=True)
     digest_time: Mapped[str | None] = mapped_column(String(5), default="09:00")
     last_digest_on: Mapped[date | None] = mapped_column(Date)
-    active_space_id: Mapped[int | None] = mapped_column(
-        ForeignKey("spaces.id", ondelete="SET NULL", use_alter=True)
-    )
+    active_space_id: Mapped[int | None] = mapped_column(ForeignKey("spaces.id", ondelete="SET NULL", use_alter=True))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     @property
@@ -198,9 +196,7 @@ class Reminder(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     remind_at: Mapped[datetime] = mapped_column(index=True)
     channel: Mapped[Channel] = mapped_column(_enum(Channel), default=Channel.message)
-    status: Mapped[ReminderStatus] = mapped_column(
-        _enum(ReminderStatus), default=ReminderStatus.pending, index=True
-    )
+    status: Mapped[ReminderStatus] = mapped_column(_enum(ReminderStatus), default=ReminderStatus.pending, index=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_error: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)

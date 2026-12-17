@@ -1,6 +1,6 @@
 from aiogram import Router
 
-from app.bot.handlers import common, spaces, tasks
+from app.bot.handlers import agent, common, spaces, tasks
 
 
 def build_router() -> Router:
@@ -9,4 +9,5 @@ def build_router() -> Router:
     root.include_router(tasks.router)
     root.include_router(spaces.router)
     root.include_router(spaces.group_router)
+    root.include_router(agent.router)
     return root

@@ -232,9 +232,7 @@ async def find_members(session: AsyncSession, space_id: int, query: str) -> list
     if exact:
         return exact
     tokens = q.split()
-    return [
-        m for m in members if all(t in f"{m.user.full_name} {m.user.username or ''}".lower() for t in tokens)
-    ]
+    return [m for m in members if all(t in f"{m.user.full_name} {m.user.username or ''}".lower() for t in tokens)]
 
 
 async def resolve_member(session: AsyncSession, space_id: int, query: str) -> User:
@@ -245,8 +243,7 @@ async def resolve_member(session: AsyncSession, space_id: int, query: str) -> Us
         raise Ambiguous(
             "member_ambiguous",
             options=[
-                f"{m.user.full_name} (@{m.user.username})" if m.user.username else m.user.full_name
-                for m in found
+                f"{m.user.full_name} (@{m.user.username})" if m.user.username else m.user.full_name for m in found
             ],
         )
     return found[0].user

@@ -38,9 +38,7 @@ def task_line(task: Task, viewer: User) -> str:
         due = f" · {timeutil.fmt(task.due_at, viewer.timezone)}"
         if task.is_open and task.due_at < timeutil.now_utc():
             due += " ⚠️"
-    who = (
-        f" · {escape(task.assignee.display_name)}" if task.assignee and task.assignee_id != viewer.id else ""
-    )
+    who = f" · {escape(task.assignee.display_name)}" if task.assignee and task.assignee_id != viewer.id else ""
     return f"{icon} <b>#{task.id}</b> {escape(task.title)}{due}{who}"
 
 

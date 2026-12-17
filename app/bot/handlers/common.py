@@ -54,9 +54,7 @@ async def cmd_start(message: Message, user: User, space: Space, is_new_user: boo
     if is_new_user:
         await message.answer(_("start.new", name=escape(user.full_name or user.username or "")))
     else:
-        await message.answer(
-            _("start.back", name=escape(user.full_name or ""), space=escape(space_title(space, _)))
-        )
+        await message.answer(_("start.back", name=escape(user.full_name or ""), space=escape(space_title(space, _))))
 
 
 @router.message(Command("help"))
