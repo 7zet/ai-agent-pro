@@ -8,10 +8,13 @@ from aiogram.types import CallbackQuery, Chat, Message, Update, User
 from sqlalchemy import select
 
 from app.bot.factory import create_dispatcher
+from app.bot.handlers.settings import LANG_LABELS
 from app.bot.keyboards import NewCb
 from app.config import Settings
 from app.db.models import Task
+from app.db.models import User as DbUser
 from app.db.session import make_sessionmaker
+from app.i18n import t
 
 
 class RecordingSession(BaseSession):
@@ -122,3 +125,36 @@ async def test_allowlist_blocks_strangers(engine):
     h = Harness(engine, allowed=[1])
     await h.text("/start")
     assert h.session.texts() == ["Kechirasiz, bu bot yopiq rejimda ishlaydi."]
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "en"])
+async def test_settings_panel(engine, lang):
+    h = Harness(engine)
+    h.dp["settings"].calls_enabled = True
+    await h.text("/start")
+    await h.press(f"st:lang:{lang}")
+    await h.text("/settings")
+    title = h.session.texts()[-1]
+    assert LANG_LABELS[lang] in title and "Asia/Tashkent" in title
+
+    for data in ("st:voice:", "st:urgent:", "st:call:", "st:lang:", "st:tz:", "st:tz:UTC"):
+        await h.press(data)
+    await h.press("st:quiet:")
+    await h.text("23:00-07:00")
+    await h.press("st:digest:")
+    await h.text("08:30")
+    final = h.session.texts()[-1]
+    assert "UTC" in final and "23:00–07:00" in final and "08:30" in final
+    async with make_sessionmaker(engine)() as s:
+        user = await s.scalar(select(DbUser))
+    assert user.call_enabled and user.language == lang
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "en"])
+async def test_commands_do_not_fail(engine, lang):
+    h = Harness(engine)
+    await h.text("/start")
+    await h.press(f"st:lang:{lang}")
+    for command in ("/help", "/space", "/tasks", "/new", "/cancel", "/settings"):
+        await h.text(command)
+        assert h.session.texts()[-1] != t(USER.language_code, "error.generic"), command
