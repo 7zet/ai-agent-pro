@@ -12,7 +12,7 @@ bot vazifa yaratadi, mas'ul belgilaydi va eslatma qo'yadi.
 ## Stack
 
 Python 3.12+, aiogram 3, SQLAlchemy 2 (async) + Alembic, PostgreSQL, Redis, OpenAI (tool calling),
-ElevenLabs (TTS/STT), Pyrogram + py-tgcalls (qo'ng'iroqlar), Docker Compose.
+ElevenLabs (TTS/STT), PyrogramMod + py-tgcalls (qo'ng'iroqlar), Docker Compose.
 
 ## Tuzilma
 
@@ -25,7 +25,7 @@ app/
   integrations/   STT, TTS, call provider
   scheduler/      eslatmalar, kechikkanlar, digest (alohida worker jarayoni)
   i18n/           uz, ru, en
-userbot/          qo'ng'iroq servisi (Pyrogram + py-tgcalls)
+userbot/          qo'ng'iroq servisi (PyrogramMod + py-tgcalls)
 migrations/       Alembic
 tests/
 ```
@@ -113,7 +113,7 @@ Telegram Bot API botlarga qo'ng'iroq qilishga ruxsat bermaydi, shuning uchun qo'
 Telegram akkaunt (userbot) qiladi:
 
 ```
-worker ──rpush──▶ calls:queue ──▶ userbot (Pyrogram + py-tgcalls) ──rpush──▶ calls:results ──▶ worker
+worker ──rpush──▶ calls:queue ──▶ userbot (PyrogramMod + py-tgcalls) ──rpush──▶ calls:results ──▶ worker
 ```
 
 - Userbot ElevenLabs'da tayyorlangan audioni qo'ng'iroqda ijro etadi va natijani qaytaradi:

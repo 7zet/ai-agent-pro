@@ -32,7 +32,7 @@ def make_client(settings: UserbotSettings) -> Client:
 async def main() -> None:
     settings = UserbotSettings()
     setup_logging(settings.log_level)
-    redis = Redis.from_url(settings.redis_url)
+    redis = Redis.from_url(settings.redis_url, socket_timeout=None)
     client = make_client(settings)
     caller = Caller(client, settings.answer_timeout, settings.max_call_seconds)
     await caller.start()

@@ -9,3 +9,4 @@ __pycache__/
 cache/
 PROMPT.md
 .DS_Store
+*.egg-info/

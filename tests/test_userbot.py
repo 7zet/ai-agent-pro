@@ -4,6 +4,7 @@ import pytest
 
 pytest.importorskip("pytgcalls")
 
+from pyrogram import Client  # noqa: E402
 from pytgcalls.exceptions import CallDeclined, TimedOutAnswer  # noqa: E402
 
 from app.integrations.call_provider import ANSWERED, DECLINED, FAILED, NO_ANSWER, CallRequest  # noqa: E402
@@ -71,3 +72,8 @@ async def test_unknown_peer_and_missing_audio(audio):
     assert (await make_caller().call(CallRequest(1, 7, None, audio, 1))).detail == "peer_unknown"
     assert (await make_caller().call(CallRequest(1, 7, "ali", audio, 1))).status == ANSWERED
     assert (await make_caller().call(CallRequest(1, 42, None, "/nope.mp3", 1))).status == FAILED
+
+
+async def test_caller_accepts_real_client():
+    client = Client("test", api_id=1, api_hash="x", in_memory=True)
+    assert Caller(client, answer_timeout=1, max_seconds=1).calls is not None
